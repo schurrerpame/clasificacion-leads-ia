@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto (formulario de prueba)</title>
+  <style>
+    body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #1a1a1a; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input, textarea { box-sizing: border-box; width: 100%; padding: .6rem; border: 1px solid #6b6b6b; border-radius: 4px; font: inherit; }
+    [aria-invalid="true"] { border: 2px solid #b00020; }
+    .error { margin: .25rem 0 0; color: #b00020; }
+    button { margin-top: 1.5rem; padding: .7rem 1.4rem; border: 0; border-radius: 4px; background: #1f3fbf; color: #fff; font: inherit; }
+    :focus-visible { outline: 3px solid #1f3fbf; outline-offset: 2px; }
+    .trampa { position: absolute; left: -9999px; }
+    .prueba { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cuéntanos qué necesitas</h1>
+    <p>Los campos con asterisco (*) son obligatorios.</p>
+
+    <form data-origen action="http://localhost:5678/webhook/consulta" method="post" novalidate>
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" autocomplete="name" maxlength="100">
+
+      <label for="email">Correo *</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="error-email">
+      <p class="error" id="error-email" hidden>Escribe un correo válido, por ejemplo nombre@dominio.es.</p>
+
+      <label for="telefono">Teléfono</label>
+      <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="30">
+
+      <label for="mensaje">Mensaje *</label>
+      <textarea id="mensaje" name="mensaje" rows="6" maxlength="3000" required aria-describedby="error-mensaje"></textarea>
+      <p class="error" id="error-mensaje" hidden>Escribe tu consulta.</p>
+
+      <div class="trampa" aria-hidden="true">
+        <label for="web">No rellenes este campo</label>
+        <input id="web" name="web" tabindex="-1" autocomplete="off">
+      </div>
+
+      <input type="hidden" name="utm_source">
+      <input type="hidden" name="utm_medium">
+      <input type="hidden" name="utm_campaign">
+      <input type="hidden" name="pagina_entrada">
+
+      <button type="submit">Enviar consulta</button>
+      <p id="estado" role="status"></p>
+    </form>
+
+    <section class="prueba">
+      <h2>Para probar el origen</h2>
+      <p>En una web real, esto lo hace el banner de cookies.</p>
+      <button type="button" onclick="origenVisita.permitir()">Aceptar medición</button>
+      <button type="button" onclick="origenVisita.retirar()">Retirar permiso</button>
+      <p><a href="formulario.html">Ir a otra página sin UTM</a></p>
+    </section>
+  </main>
+
+  <script src="origen.js"></script>
+  <script>
+    const formulario = document.querySelector('form');
+    const estado = document.getElementById('estado');
+    const boton = formulario.querySelector('button');
+
+    function marcar(nombre, mal) {
+      const control = formulario.elements[nombre];
+      control.setAttribute('aria-invalid', String(mal));
+      document.getElementById(`error-${nombre}`).hidden = !mal;
+    }
+
+    function mostrarErrores(nombres) {
+      ['email', 'mensaje'].forEach((nombre) => marcar(nombre, nombres.includes(nombre)));
+      if (nombres.length) formulario.elements[nombres[0]].focus();
+    }
+
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      estado.textContent = '';
+
+      const errores = ['email', 'mensaje'].filter((nombre) => {
+        const control = formulario.elements[nombre];
+        return !control.checkValidity() || !control.value.trim();
+      });
+      mostrarErrores(errores);
+      if (errores.length) return;
+
+      boton.disabled = true;
+      estado.textContent = 'Enviando…';
+      try {
+        const respuesta = await fetch(formulario.action, {
+          method: 'POST',
+          body: new URLSearchParams(new FormData(formulario)),
+        });
+        if (respuesta.status === 400) {
+          estado.textContent = '';
+          mostrarErrores((await respuesta.json()).errores);
+        } else if (respuesta.ok) {
+          formulario.reset();
+          // reset() no toca los campos ocultos: el origen se conserva.
+          estado.textContent = 'Consulta recibida. Te llegará un correo de confirmación.';
+        } else {
+          throw new Error(respuesta.status);
+        }
+      } catch (error) {
+        estado.textContent = 'No se ha podido enviar. Tu texto sigue aquí: inténtalo de nuevo en unos minutos.';
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

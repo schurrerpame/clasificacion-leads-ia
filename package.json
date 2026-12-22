@@ -1,0 +1,13 @@
+{
+  "name": "clasificacion-leads-ia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flujo de n8n que clasifica consultas web con Claude y propone a quién asignarlas.",
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "test": "node --test",
+    "simular": "node pruebas/claude-simulado.mjs",
+    "evaluar": "node --env-file-if-exists=.env evaluacion/evaluar.mjs"
+  }
+}

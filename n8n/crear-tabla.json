@@ -1,0 +1,111 @@
+{
+  "name": "Crear la tabla de leads (una vez)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c8f50dc5-2f0f-4e8b-a649-21d6abb8968c",
+      "name": "Ejecutar una vez",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "leads",
+        "columns": {
+          "column": [
+            {
+              "name": "lead_id",
+              "type": "string"
+            },
+            {
+              "name": "recibido",
+              "type": "date"
+            },
+            {
+              "name": "fuente",
+              "type": "string"
+            },
+            {
+              "name": "medio",
+              "type": "string"
+            },
+            {
+              "name": "campana",
+              "type": "string"
+            },
+            {
+              "name": "pagina_entrada",
+              "type": "string"
+            },
+            {
+              "name": "via",
+              "type": "string"
+            },
+            {
+              "name": "tipo",
+              "type": "string"
+            },
+            {
+              "name": "urgencia",
+              "type": "string"
+            },
+            {
+              "name": "responsable",
+              "type": "string"
+            },
+            {
+              "name": "motivo",
+              "type": "string"
+            },
+            {
+              "name": "acuse_segundos",
+              "type": "number"
+            },
+            {
+              "name": "avisado",
+              "type": "boolean"
+            },
+            {
+              "name": "tipo_corregido",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "35d6dd2a-7d1b-42dc-ab2f-965585b86084",
+      "name": "Crear tabla leads",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Ejecutar una vez": {
+      "main": [
+        [
+          {
+            "node": "Crear tabla leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
